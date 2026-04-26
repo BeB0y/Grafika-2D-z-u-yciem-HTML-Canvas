@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Lab2Ex1</title>
+<style>
+    body {
+        background-color: #DDDDDD;
+    }
+    canvas {
+        background-color: white;
+        display: block;
+    }
+    #canvasholder {
+        border: 2px solid black;
+        float: left;
+    }
+    button {
+        margin-top: 10px;
+    }
+</style>
+<script>
+    "use strict";
+
+    var canvas;
+    var graphics;
+    var isDrawing = false;
+    var currentColor = 'blue';
+    var startX, startY;
+    var drawShapeType = 'diamond';
+    var shapeSize = 50;
+
+    function drawShape(x, y) {
+        graphics.fillStyle = currentColor;
+        graphics.beginPath();
+        
+        if (drawShapeType === 'diamond') {
+            graphics.moveTo(x, y - shapeSize);
+            graphics.lineTo(x + shapeSize, y);
+            graphics.lineTo(x, y + shapeSize);
+            graphics.lineTo(x - shapeSize, y);
+        } else if (drawShapeType === 'square') {
+            graphics.rect(x - shapeSize / 2, y - shapeSize / 2, shapeSize, shapeSize);
+        }
+
+        graphics.closePath();
+        graphics.fill();
+    }
+
+    function startDrawing(e) {
+        isDrawing = true;
+        startX = e.offsetX;
+        startY = e.offsetY;
+        drawShape(startX, startY);
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+        drawShape(e.offsetX, e.offsetY);
+    }
+
+    function stopDrawing() {
+        isDrawing = false;
+    }
+
+    function clearCanvas() {
+        graphics.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function changeColor(event) {
+        currentColor = event.target.value;
+    }
+
+    function changeShape(event) {
+        drawShapeType = event.target.value;
+    }
+
+    function init() {
+        try {
+            canvas = document.getElementById("canvas");
+            graphics = canvas.getContext("2d");
+        } catch(e) {
+            document.getElementById("canvasholder").innerHTML =
+               "Canvas graphics is not supported.<br>" +
+               "An error occurred while initializing graphics.";
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseleave', stopDrawing);
+
+        document.getElementById("colorSelect").addEventListener("change", changeColor);
+        document.getElementById("clearButton").addEventListener("click", clearCanvas);
+        document.getElementById("shapeSelect").addEventListener("change", changeShape);
+
+        clearCanvas();
+    }
+</script>
+</head>
+<body onload="init()">
+
+<h2>Rysowanie kształtów - Kwadrat i Romb</h2>
+
+<noscript>
+    <p>JavaScript jest wymagany do używania tej strony.</p>
+</noscript>
+
+<select id="colorSelect">
+    <option value="blue">Niebieski</option>
+    <option value="red">Czerwony</option>
+    <option value="green">Zielony</option>
+    <option value="black">Czarny</option>
+</select>
+
+<select id="shapeSelect">
+    <option value="diamond">Romb</option>
+    <option value="square">Kwadrat</option>
+</select>
+
+<button id="clearButton">Wyczyść</button>
+
+<div id="canvasholder">
+<canvas id="canvas" width="600" height="600">
+    Canvas nie jest wspierany.
+</canvas>
+</div>
+
+</body>
+</html>
